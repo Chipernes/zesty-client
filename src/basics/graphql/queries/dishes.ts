@@ -1,4 +1,4 @@
-import { gql, useQuery } from '@apollo/client';
+import { gql, useQuery, useMutation } from '@apollo/client';
 import { Dish } from '../../../generated/zesty.types';
 
 export const GET_ALL_DISHES = gql`
@@ -10,6 +10,11 @@ export const GET_ALL_DISHES = gql`
       price
       photo
       status
+      likes
+      weight
+      calories
+      preparationTime
+      allergens
       menu {
         _id
         title
@@ -30,6 +35,11 @@ export const GET_DISH_BY_ID = gql`
       price
       photo
       status
+      likes
+      weight
+      calories
+      preparationTime
+      allergens
       menu {
         _id
         title
@@ -37,6 +47,15 @@ export const GET_DISH_BY_ID = gql`
       }
       created
       updated
+    }
+  }
+`;
+
+export const LIKE_DISH = gql`
+  mutation LikeDish($id: String!) {
+    likeDish(id: $id) {
+      _id
+      likes
     }
   }
 `;
@@ -50,6 +69,10 @@ export const useGetDishById = (id: string) => {
     variables: { id },
     skip: !id,
   });
+};
+
+export const useLikeDish = () => {
+  return useMutation<{ likeDish: Dish }>(LIKE_DISH);
 };
 
 export default useGetAllDishes;

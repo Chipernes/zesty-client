@@ -1,6 +1,8 @@
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import AddIcon from '@mui/icons-material/Add';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import RemoveIcon from '@mui/icons-material/Remove';
 import ScaleIcon from '@mui/icons-material/Scale';
 import {
@@ -9,7 +11,9 @@ import {
   IconButton,
   Chip,
 } from '@mui/material';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLikeDish } from '../../basics/graphql/queries/dishes';
 import { useCart } from '../../contexts/CartContext';
 import { Dish, DishStatus } from '../../generated/zesty.types';
 
@@ -17,19 +21,13 @@ type DishCardProps = {
   dish: Dish;
 };
 
-const getDishLikes = (id: string): number => {
-  let sum = 0;
-  for (let i = 0; i < id.length; i += 1) {
-    sum += id.charCodeAt(i) * (i + 1);
-  }
-  return (sum % 200) + 10;
-};
-
 const DishCard = ({ dish }: DishCardProps) => {
   const navigate = useNavigate();
   const { addItem, isInCart, getItemQuantity, updateQuantity } = useCart();
+  const [likeDish] = useLikeDish();
+  const [localLikes, setLocalLikes] = useState(dish.likes);
+  const [isLiked, setIsLiked] = useState(false);
 
-  const likes = getDishLikes(dish._id);
   const isAvailable = dish.status === DishStatus.AVAILABLE
     || dish.status === DishStatus.SPECIAL
     || dish.status === DishStatus.SEASONAL;
@@ -44,6 +42,21 @@ const DishCard = ({ dish }: DishCardProps) => {
   const handleUpdateQuantity = (e: React.MouseEvent, delta: number) => {
     e.stopPropagation();
     updateQuantity(dish._id, quantity + delta);
+  };
+
+  const handleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isLiked) return;
+
+    try {
+      const result = await likeDish({ variables: { id: dish._id } });
+      if (result.data?.likeDish) {
+        setLocalLikes(result.data.likeDish.likes);
+        setIsLiked(true);
+      }
+    } catch (error) {
+      // Silent fail
+    }
   };
 
   return (
@@ -128,10 +141,65 @@ const DishCard = ({ dish }: DishCardProps) => {
         </Typography>
 
         <Box sx={ { display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' } }>
-          <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
-            <ScaleIcon sx={ { fontSize: 14, color: '#666' } } />
-            <Typography sx={ { color: '#666', fontSize: '0.8rem' } }>
-              350г
+          {
+            dish.weight && (
+              <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
+                <ScaleIcon sx={ { fontSize: 14, color: '#666' } } />
+                <Typography sx={ { color: '#666', fontSize: '0.8rem' } }>
+                  { dish.weight }г
+                </Typography>
+              </Box>
+            )
+          }
+
+          {
+            dish.calories && (
+              <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
+                <LocalFireDepartmentIcon sx={ { fontSize: 14, color: '#666' } } />
+                <Typography sx={ { color: '#666', fontSize: '0.8rem' } }>
+                  { dish.calories } ккал
+                </Typography>
+              </Box>
+            )
+          }
+
+          {
+            dish.preparationTime && (
+              <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
+                <AccessTimeIcon sx={ { fontSize: 14, color: '#666' } } />
+                <Typography sx={ { color: '#666', fontSize: '0.8rem' } }>
+                  { dish.preparationTime } хв
+                </Typography>
+              </Box>
+            )
+          }
+
+          <Box
+            onClick={ handleLike }
+            sx={
+              {
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                cursor: isLiked ? 'default' : 'pointer',
+                transition: 'all 0.2s',
+                '&:hover': !isLiked ? {
+                  '& .heart-icon': {
+                    color: '#ff701b',
+                  },
+                } : {},
+              }
+            }
+          >
+            {
+              isLiked ? (
+                <FavoriteIcon className="heart-icon" sx={ { fontSize: 16, color: '#ff701b' } } />
+              ) : (
+                <FavoriteBorderIcon className="heart-icon" sx={ { fontSize: 16, color: '#888' } } />
+              )
+            }
+            <Typography sx={ { color: isLiked ? '#ff701b' : '#888', fontSize: '0.8rem' } }>
+              { localLikes }
             </Typography>
           </Box>
 
@@ -178,31 +246,21 @@ const DishCard = ({ dish }: DishCardProps) => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 0.75,
-                      backgroundColor: '#2a2a2a',
+                      backgroundColor: '#ff701b',
                       borderRadius: '20px',
-                      border: '1px solid #444',
                       px: 1.5,
                       py: 0.5,
                       cursor: 'pointer',
                       transition: 'all 0.2s',
                       '&:hover': {
-                        borderColor: '#ff701b',
-                        '& .heart-icon': {
-                          color: '#ff701b',
-                        },
+                        backgroundColor: '#e56516',
                       },
                     }
                   }
                 >
-                  {
-                    inCart ? (
-                      <FavoriteIcon className="heart-icon" sx={ { fontSize: 16, color: '#ff701b' } } />
-                    ) : (
-                      <FavoriteBorderIcon className="heart-icon" sx={ { fontSize: 16, color: '#888' } } />
-                    )
-                  }
-                  <Typography sx={ { color: '#888', fontSize: '0.8rem' } }>
-                    { likes }
+                  <AddIcon sx={ { fontSize: 16, color: '#fff' } } />
+                  <Typography sx={ { color: '#fff', fontSize: '0.8rem', fontWeight: 600 } }>
+                    Додати
                   </Typography>
                 </Box>
               )
