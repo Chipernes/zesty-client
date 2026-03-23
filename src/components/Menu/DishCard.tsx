@@ -17,10 +17,19 @@ type DishCardProps = {
   dish: Dish;
 };
 
+const getDishLikes = (id: string): number => {
+  let sum = 0;
+  for (let i = 0; i < id.length; i += 1) {
+    sum += id.charCodeAt(i) * (i + 1);
+  }
+  return (sum % 200) + 10;
+};
+
 const DishCard = ({ dish }: DishCardProps) => {
   const navigate = useNavigate();
   const { addItem, isInCart, getItemQuantity, updateQuantity } = useCart();
 
+  const likes = getDishLikes(dish._id);
   const isAvailable = dish.status === DishStatus.AVAILABLE
     || dish.status === DishStatus.SPECIAL
     || dish.status === DishStatus.SEASONAL;
@@ -193,7 +202,7 @@ const DishCard = ({ dish }: DishCardProps) => {
                     )
                   }
                   <Typography sx={ { color: '#888', fontSize: '0.8rem' } }>
-                    { Math.floor(Math.random() * 200) + 10 }
+                    { likes }
                   </Typography>
                 </Box>
               )
