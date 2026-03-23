@@ -186,13 +186,6 @@ const Footer = () => {
             >
               Меню
             </Link>
-            <Link
-              href="/booking"
-              color="text.secondary"
-              sx={ { fontSize: '0.875rem', '&:hover': { color: '#ff701b' } } }
-            >
-              Бронювання
-            </Link>
           </Box>
         </Box>
       </Container>

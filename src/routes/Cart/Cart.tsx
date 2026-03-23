@@ -14,7 +14,6 @@ import {
   TextField,
   Divider,
   IconButton,
-  Alert,
   FormControl,
   InputLabel,
   Select,
@@ -25,7 +24,6 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import { OrderPaymentMethod } from '../../generated/zesty.types';
 
@@ -38,7 +36,6 @@ const paymentMethodLabels: Record<OrderPaymentMethod, string> = {
 const Cart = () => {
   const navigate = useNavigate();
   const { items, totalPrice, updateQuantity, removeItem, clearCart } = useCart();
-  const { isAuthenticated } = useAuth();
 
   const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<OrderPaymentMethod>(OrderPaymentMethod.CARD);
@@ -327,16 +324,6 @@ const Cart = () => {
                     }
                   </Select>
                 </FormControl>
-
-                {
-                  !isAuthenticated && (
-                    <Alert severity="info" sx={ { mb: 3 } }>
-                      <Typography variant="body2">
-                        <strong>Увійдіть</strong>, щоб зберегти історію замовлень
-                      </Typography>
-                    </Alert>
-                  )
-                }
 
                 <Button
                   variant="contained"

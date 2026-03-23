@@ -123,7 +123,8 @@ const Home = () => {
                 <Button
                   variant="outlined"
                   size="large"
-                  onClick={ () => navigate('/booking') }
+                  component="a"
+                  href="tel:+380441234567"
                   sx={
                     {
                       px: 4,
@@ -137,7 +138,7 @@ const Home = () => {
                     }
                   }
                 >
-                  Забронювати столик
+                  Зателефонувати
                 </Button>
               </Box>
             </Grid>
@@ -294,12 +295,13 @@ const Home = () => {
               Забронюйте столик
             </Typography>
             <Typography variant="h6" sx={ { mb: 4, color: 'rgba(255,255,255,0.9)' } }>
-              Зарезервуйте місце в нашому ресторані вже зараз
+              Зателефонуйте нам для бронювання столика
             </Typography>
             <Button
               variant="contained"
               size="large"
-              onClick={ () => navigate('/booking') }
+              component="a"
+              href="tel:+380441234567"
               sx={
                 {
                   px: 6,
@@ -315,7 +317,7 @@ const Home = () => {
                 }
               }
             >
-              Забронювати
+              +38 (044) 123-45-67
             </Button>
           </Box>
         </Container>
