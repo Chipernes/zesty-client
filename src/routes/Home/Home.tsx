@@ -304,10 +304,13 @@ const Home = () => {
                 {
                   px: 6,
                   py: 1.5,
-                  backgroundColor: '#fff',
-                  color: '#ff701b',
+                  backgroundColor: '#1a1a1a',
+                  color: '#fff',
+                  border: '2px solid #fff',
+                  fontWeight: 700,
                   '&:hover': {
-                    backgroundColor: 'rgba(255,255,255,0.9)',
+                    backgroundColor: '#2d2d2d',
+                    borderColor: '#fff',
                   },
                 }
               }

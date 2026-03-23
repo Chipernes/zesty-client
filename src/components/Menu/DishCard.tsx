@@ -1,16 +1,13 @@
 import AddIcon from '@mui/icons-material/Add';
-import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import RemoveIcon from '@mui/icons-material/Remove';
+import ScaleIcon from '@mui/icons-material/Scale';
 import {
-  Card,
-  CardContent,
-  CardMedia,
-  CardActions,
-  Typography,
-  Button,
   Box,
-  Chip,
+  Typography,
   IconButton,
+  Chip,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
@@ -20,26 +17,13 @@ type DishCardProps = {
   dish: Dish;
 };
 
-const getStatusChip = (status: DishStatus) => {
-  switch (status) {
-    case DishStatus.SPECIAL:
-      return <Chip label="Спеціальна" size="small" sx={ { backgroundColor: '#ffd700', color: '#000' } } />;
-    case DishStatus.SEASONAL:
-      return <Chip label="Сезонна" size="small" sx={ { backgroundColor: '#4caf50' } } />;
-    case DishStatus.OUT_OF_STOCK:
-      return <Chip label="Немає в наявності" size="small" sx={ { backgroundColor: '#ff5252' } } />;
-    case DishStatus.COMING_SOON:
-      return <Chip label="Скоро" size="small" sx={ { backgroundColor: '#3b82f6' } } />;
-    default:
-      return null;
-  }
-};
-
 const DishCard = ({ dish }: DishCardProps) => {
   const navigate = useNavigate();
   const { addItem, isInCart, getItemQuantity, updateQuantity } = useCart();
 
-  const isAvailable = dish.status === DishStatus.AVAILABLE || dish.status === DishStatus.SPECIAL || dish.status === DishStatus.SEASONAL;
+  const isAvailable = dish.status === DishStatus.AVAILABLE
+    || dish.status === DishStatus.SPECIAL
+    || dish.status === DishStatus.SEASONAL;
   const inCart = isInCart(dish._id);
   const quantity = getItemQuantity(dish._id);
 
@@ -54,123 +38,205 @@ const DishCard = ({ dish }: DishCardProps) => {
   };
 
   return (
-    <Card
+    <Box
       onClick={ () => navigate(`/menu/${dish._id}`) }
       sx={
         {
-          height: '100%',
           display: 'flex',
-          flexDirection: 'column',
+          gap: 2.5,
+          py: 2.5,
+          px: 2,
           cursor: 'pointer',
-          position: 'relative',
-          opacity: isAvailable ? 1 : 0.7,
+          transition: 'background-color 0.2s ease',
+          opacity: isAvailable ? 1 : 0.5,
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+          },
         }
       }
     >
-      { /* Status chip */ }
-      {
-        dish.status !== DishStatus.AVAILABLE && (
-          <Box sx={ { position: 'absolute', top: 12, left: 12, zIndex: 1 } }>
-            { getStatusChip(dish.status) }
-          </Box>
-        )
-      }
-
-      { /* Image */ }
-      <CardMedia
-        component="img"
-        height="200"
-        image={ dish.photo || 'https://via.placeholder.com/400x200?text=Dish' }
-        alt={ dish.title }
-        sx={ { objectFit: 'cover' } }
-        onError={
-          (e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = 'https://via.placeholder.com/400x200?text=Dish';
+      <Box sx={ { flex: 1, minWidth: 0 } }>
+        <Box sx={ { display: 'flex', alignItems: 'flex-start', gap: 1, mb: 0.5 } }>
+          <Typography
+            sx={
+              {
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: '1.05rem',
+                lineHeight: 1.3,
+              }
+            }
+          >
+            { dish.title }
+          </Typography>
+          {
+            dish.status === DishStatus.SPECIAL && (
+              <Chip
+                label="Новинка"
+                size="small"
+                sx={
+                  {
+                    backgroundColor: '#ff701b',
+                    color: '#fff',
+                    fontSize: '0.65rem',
+                    height: 18,
+                    '& .MuiChip-label': { px: 1 },
+                  }
+                }
+              />
+            )
           }
-        }
-      />
+        </Box>
 
-      { /* Content */ }
-      <CardContent sx={ { flexGrow: 1, pb: 1 } }>
         <Typography
-          variant="body2"
-          color="primary"
-          sx={ { mb: 0.5, fontWeight: 500 } }
-        >
-          { dish.menu?.title }
-        </Typography>
-        <Typography variant="h6" fontWeight={ 600 } sx={ { mb: 1 } }>
-          { dish.title }
-        </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
           sx={
             {
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              color: '#ff701b',
+              fontWeight: 700,
+              fontSize: '1.05rem',
+              mb: 1,
+            }
+          }
+        >
+          { (dish.price ?? 0).toFixed(0) } ₴
+        </Typography>
+
+        <Typography
+          sx={
+            {
+              color: '#999',
+              fontSize: '0.9rem',
+              mb: 1.5,
+              lineHeight: 1.5,
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
             }
           }
         >
           { dish.description }
         </Typography>
-      </CardContent>
 
-      { /* Actions */ }
-      <CardActions sx={ { px: 2, pb: 2, pt: 0, justifyContent: 'space-between' } }>
-        <Typography variant="h6" fontWeight={ 700 } color="primary">
-          { dish.price.toFixed(2) } грн
-        </Typography>
+        <Box sx={ { display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' } }>
+          <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
+            <ScaleIcon sx={ { fontSize: 14, color: '#666' } } />
+            <Typography sx={ { color: '#666', fontSize: '0.8rem' } }>
+              350г
+            </Typography>
+          </Box>
 
-        {
-          isAvailable && (
-            inCart ? (
-              <Box sx={ { display: 'flex', alignItems: 'center', gap: 0.5 } }>
-                <IconButton
-                  size="small"
-                  onClick={ (e) => handleUpdateQuantity(e, -1) }
+          {
+            isAvailable && (
+              inCart ? (
+                <Box
                   sx={
                     {
-                      backgroundColor: '#363636',
-                      '&:hover': { backgroundColor: '#404040' },
+                      display: 'flex',
+                      alignItems: 'center',
+                      backgroundColor: '#2a2a2a',
+                      borderRadius: '20px',
+                      border: '1px solid #444',
+                    }
+                  }
+                  onClick={ (e) => e.stopPropagation() }
+                >
+                  <IconButton
+                    size="small"
+                    onClick={ (e) => handleUpdateQuantity(e, -1) }
+                    sx={ { color: '#fff', p: 0.5 } }
+                  >
+                    <RemoveIcon sx={ { fontSize: 16 } } />
+                  </IconButton>
+                  <Typography
+                    sx={ { px: 1.5, color: '#fff', fontWeight: 600, fontSize: '0.85rem', minWidth: 20, textAlign: 'center' } }
+                  >
+                    { quantity }
+                  </Typography>
+                  <IconButton
+                    size="small"
+                    onClick={ (e) => handleUpdateQuantity(e, 1) }
+                    sx={ { color: '#fff', p: 0.5 } }
+                  >
+                    <AddIcon sx={ { fontSize: 16 } } />
+                  </IconButton>
+                </Box>
+              ) : (
+                <Box
+                  onClick={ handleAddToCart }
+                  sx={
+                    {
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.75,
+                      backgroundColor: '#2a2a2a',
+                      borderRadius: '20px',
+                      border: '1px solid #444',
+                      px: 1.5,
+                      py: 0.5,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      '&:hover': {
+                        borderColor: '#ff701b',
+                        '& .heart-icon': {
+                          color: '#ff701b',
+                        },
+                      },
                     }
                   }
                 >
-                  <RemoveIcon fontSize="small" />
-                </IconButton>
-                <Typography sx={ { minWidth: 24, textAlign: 'center', fontWeight: 600 } }>
-                  { quantity }
-                </Typography>
-                <IconButton
-                  size="small"
-                  onClick={ (e) => handleUpdateQuantity(e, 1) }
-                  sx={
-                    {
-                      backgroundColor: '#363636',
-                      '&:hover': { backgroundColor: '#404040' },
-                    }
+                  {
+                    inCart ? (
+                      <FavoriteIcon className="heart-icon" sx={ { fontSize: 16, color: '#ff701b' } } />
+                    ) : (
+                      <FavoriteBorderIcon className="heart-icon" sx={ { fontSize: 16, color: '#888' } } />
+                    )
                   }
-                >
-                  <AddIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            ) : (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={ <AddShoppingCartIcon /> }
-                onClick={ handleAddToCart }
-              >
-              Додати
-              </Button>
+                  <Typography sx={ { color: '#888', fontSize: '0.8rem' } }>
+                    { Math.floor(Math.random() * 200) + 10 }
+                  </Typography>
+                </Box>
+              )
             )
-          )
+          }
+        </Box>
+      </Box>
+
+      <Box
+        sx={
+          {
+            width: 140,
+            height: 105,
+            flexShrink: 0,
+            borderRadius: '14px',
+            overflow: 'hidden',
+            backgroundColor: '#3a3a3a',
+          }
         }
-      </CardActions>
-    </Card>
+      >
+        <Box
+          component="img"
+          src={ dish.photo || 'https://via.placeholder.com/140x105?text=Dish' }
+          alt={ dish.title }
+          sx={
+            {
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transition: 'transform 0.3s ease',
+              '&:hover': {
+                transform: 'scale(1.05)',
+              },
+            }
+          }
+          onError={
+            (e: React.SyntheticEvent<HTMLImageElement>) => {
+              e.currentTarget.src = 'https://via.placeholder.com/140x105?text=Dish';
+            }
+          }
+        />
+      </Box>
+    </Box>
   );
 };
 

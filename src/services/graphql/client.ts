@@ -32,6 +32,7 @@ const saveAccessToken = (token: string): void => {
     userData.accessToken = token;
     localStorage.setItem('user', JSON.stringify(userData));
   } catch {
+    // eslint-disable-next-line no-empty
   }
 };
 
@@ -75,6 +76,11 @@ const errorLink = onError(({ graphQLErrors, operation, forward }) => {
   });
 
   if (authError) {
+    const token = getAccessToken();
+    if (!token) {
+      return undefined;
+    }
+
     return fromPromise(
       fetch(import.meta.env.VITE_API_ENDPOINT, {
         method: 'POST',
@@ -92,7 +98,7 @@ const errorLink = onError(({ graphQLErrors, operation, forward }) => {
 
           if (!newAccessToken) {
             logout();
-            throw new Error('Failed to refresh token');
+            return false;
           }
 
           saveAccessToken(newAccessToken);
@@ -106,8 +112,17 @@ const errorLink = onError(({ graphQLErrors, operation, forward }) => {
           });
 
           return true;
+        })
+        .catch(() => {
+          logout();
+          return false;
         }),
-    ).flatMap(() => forward(operation));
+    ).flatMap((success) => {
+      if (success) {
+        return forward(operation);
+      }
+      return undefined as never;
+    });
   }
 
   return undefined;

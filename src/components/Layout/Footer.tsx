@@ -143,7 +143,7 @@ const Footer = () => {
                   <strong>Пн-Чт:</strong> 11:00 - 23:00
                 </Typography>
                 <Typography color="text.secondary" sx={ { mb: 1 } }>
-                  <strong>Пт-Сб:</strong> 11:00 - 01:00
+                  <strong>Пт-Сб:</strong> 11:00 - 00:00
                 </Typography>
                 <Typography color="text.secondary">
                   <strong>Нд:</strong> 12:00 - 22:00
