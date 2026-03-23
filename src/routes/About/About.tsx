@@ -205,15 +205,16 @@ const About = () => {
               Завітайте до нас
             </Typography>
             <Typography variant="h6" color="text.secondary" sx={ { mb: 4 } }>
-              Забронюйте столик або зробіть замовлення онлайн
+              Зателефонуйте для бронювання або перегляньте меню онлайн
             </Typography>
             <Box sx={ { display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' } }>
               <Button
                 variant="contained"
                 size="large"
-                onClick={ () => navigate('/booking') }
+                component="a"
+                href="tel:+380441234567"
               >
-                Забронювати столик
+                +38 (044) 123-45-67
               </Button>
               <Button
                 variant="outlined"

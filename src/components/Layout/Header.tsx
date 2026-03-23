@@ -1,6 +1,5 @@
 import CloseIcon from '@mui/icons-material/Close';
 import MenuIcon from '@mui/icons-material/Menu';
-import PersonIcon from '@mui/icons-material/Person';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import {
@@ -9,12 +8,9 @@ import {
   Toolbar,
   IconButton,
   Typography,
-  Menu,
   Container,
   Button,
-  MenuItem,
   Badge,
-  Avatar,
   Drawer,
   List,
   ListItem,
@@ -24,40 +20,22 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
 import CartDrawer from '../Cart/CartDrawer';
 
 const pages = [
   { label: 'Головна', path: '/' },
   { label: 'Меню', path: '/menu' },
-  { label: 'Бронювання', path: '/booking' },
   { label: 'Про нас', path: '/about' },
 ];
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [userMenuAnchor, setUserMenuAnchor] = useState<null | HTMLElement>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
   const { totalItems } = useCart();
-
-  const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
-    setUserMenuAnchor(event.currentTarget);
-  };
-
-  const handleCloseUserMenu = () => {
-    setUserMenuAnchor(null);
-  };
-
-  const handleLogout = () => {
-    logout();
-    handleCloseUserMenu();
-    navigate('/');
-  };
 
   const isActivePath = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -171,9 +149,8 @@ const Header = () => {
               }
             </Box>
 
-            { /* Right side actions */ }
-            <Box sx={ { display: 'flex', alignItems: 'center', gap: 1 } }>
-              { /* Cart button */ }
+            { /* Cart button */ }
+            <Box sx={ { display: 'flex', alignItems: 'center' } }>
               <IconButton
                 onClick={ () => setCartOpen(true) }
                 sx={
@@ -198,82 +175,6 @@ const Header = () => {
                   <ShoppingCartIcon />
                 </Badge>
               </IconButton>
-
-              { /* User menu */ }
-              {
-                isAuthenticated ? (
-                  <>
-                    <IconButton onClick={ handleOpenUserMenu } sx={ { p: 0, ml: 1 } }>
-                      <Avatar
-                        sx={
-                          {
-                            width: 40,
-                            height: 40,
-                            bgcolor: '#ff701b',
-                            fontWeight: 600,
-                          }
-                        }
-                      >
-                        { user?.login?.charAt(0).toUpperCase() || 'U' }
-                      </Avatar>
-                    </IconButton>
-                    <Menu
-                      anchorEl={ userMenuAnchor }
-                      open={ Boolean(userMenuAnchor) }
-                      onClose={ handleCloseUserMenu }
-                      sx={
-                        {
-                          mt: 1,
-                          '& .MuiPaper-root': {
-                            backgroundColor: '#2d2d2d',
-                            borderRadius: 2,
-                            minWidth: 180,
-                          },
-                        }
-                      }
-                      anchorOrigin={ { vertical: 'bottom', horizontal: 'right' } }
-                      transformOrigin={ { vertical: 'top', horizontal: 'right' } }
-                    >
-                      <Box sx={ { px: 2, py: 1.5, borderBottom: '1px solid #404040' } }>
-                        <Typography fontWeight={ 600 }>{ user?.login }</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          { user?.email }
-                        </Typography>
-                      </Box>
-                      <MenuItem
-                        onClick={
-                          () => {
-                            navigate('/profile');
-                            handleCloseUserMenu();
-                          }
-                        }
-                      >
-                      Мій профіль
-                      </MenuItem>
-                      <MenuItem
-                        onClick={ handleLogout }
-                        sx={ { color: '#ff5252' } }
-                      >
-                      Вийти
-                      </MenuItem>
-                    </Menu>
-                  </>
-                ) : (
-                  <Button
-                    variant="contained"
-                    onClick={ () => navigate('/login') }
-                    startIcon={ <PersonIcon /> }
-                    sx={
-                      {
-                        ml: 1,
-                        display: { xs: 'none', sm: 'flex' },
-                      }
-                    }
-                  >
-                  Увійти
-                  </Button>
-                )
-              }
             </Box>
           </Toolbar>
         </Container>
@@ -351,25 +252,6 @@ const Header = () => {
             })
           }
         </List>
-        <Box sx={ { mt: 'auto', p: 2 } }>
-          {
-            !isAuthenticated && (
-              <Button
-                variant="contained"
-                fullWidth
-                onClick={
-                  () => {
-                    navigate('/login');
-                    setMobileMenuOpen(false);
-                  }
-                }
-                startIcon={ <PersonIcon /> }
-              >
-              Увійти
-              </Button>
-            )
-          }
-        </Box>
       </Drawer>
 
       { /* Cart drawer */ }
