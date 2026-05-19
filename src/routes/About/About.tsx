@@ -158,8 +158,7 @@ const About = () => {
                     Адреса
                   </Typography>
                   <Typography color="text.secondary">
-                    вул. Хрещатик, 1<br />
-                    Київ, 01001
+                    вул. Адреса Zesty
                   </Typography>
                 </CardContent>
               </Card>
@@ -172,8 +171,7 @@ const About = () => {
                     Телефон
                   </Typography>
                   <Typography color="text.secondary">
-                    +38 (044) 123-45-67<br />
-                    +38 (050) 123-45-67
+                    +38 (***) *** ** **
                   </Typography>
                 </CardContent>
               </Card>
@@ -214,7 +212,7 @@ const About = () => {
                 component="a"
                 href="tel:+380441234567"
               >
-                +38 (044) 123-45-67
+                +38 (***) *** ** **
               </Button>
               <Button
                 variant="outlined"

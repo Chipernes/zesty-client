@@ -126,8 +126,6 @@ const Home = () => {
                 <Button
                   variant="outlined"
                   size="large"
-                  component="a"
-                  href="tel:+380441234567"
                   sx={
                     {
                       px: 4,
@@ -141,7 +139,7 @@ const Home = () => {
                     }
                   }
                 >
-                  Зателефонувати
+                  +38 (***) *** ** **
                 </Button>
               </Box>
             </Grid>
@@ -303,8 +301,6 @@ const Home = () => {
             <Button
               variant="contained"
               size="large"
-              component="a"
-              href="tel:+380441234567"
               sx={
                 {
                   px: 6,
@@ -320,7 +316,7 @@ const Home = () => {
                 }
               }
             >
-              +38 (044) 123-45-67
+              +38 (***) *** ** **
             </Button>
           </Box>
         </Container>
