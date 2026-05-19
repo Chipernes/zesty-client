@@ -52,7 +52,10 @@ const Home = () => {
     (dish) => dish.status === DishStatus.AVAILABLE || dish.status === DishStatus.SPECIAL,
   ) || [];
 
-  const featuredDishes = availableDishes.slice(0, 4);
+  // Sort by likes (descending) and take top 4
+  const featuredDishes = [...availableDishes]
+    .sort((a, b) => (b.likes || 0) - (a.likes || 0))
+    .slice(0, 4);
   const menus = menusData?.findAllMenus || [];
 
   return (
