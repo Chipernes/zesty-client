@@ -168,6 +168,13 @@ const Footer = () => {
           </Typography>
           <Box sx={ { display: 'flex', gap: 3 } }>
             <Link
+              href="/"
+              color="text.secondary"
+              sx={ { fontSize: '0.875rem', '&:hover': { color: '#ff701b' } } }
+            >
+              Головна
+            </Link>
+            <Link
               href="/about"
               color="text.secondary"
               sx={ { fontSize: '0.875rem', '&:hover': { color: '#ff701b' } } }

@@ -13,7 +13,7 @@ import {
   Alert,
   Button,
 } from '@mui/material';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { GET_ALL_DISHES } from '../../basics/graphql/queries/dishes';
 import { GET_ALL_MENUS } from '../../basics/graphql/queries/menus';
@@ -80,7 +80,7 @@ const Menu = () => {
     return Object.values(grouped).filter((g) => g.dishes.length > 0);
   }, [filteredDishes, menus]);
 
-  const scrollToCategory = (categoryId: string) => {
+  const scrollToCategory = useCallback((categoryId: string) => {
     isScrollingToCategory.current = true;
     setActiveCategory(categoryId);
     const element = document.getElementById(`category-${categoryId}`);
@@ -92,7 +92,7 @@ const Menu = () => {
     } else {
       isScrollingToCategory.current = false;
     }
-  };
+  }, []);
 
   useEffect(() => {
     const categoryId = searchParams.get('category');
@@ -103,7 +103,7 @@ const Menu = () => {
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [searchParams, dishesLoading, menusLoading, dishesByCategory.length]);
+  }, [searchParams, dishesLoading, menusLoading, dishesByCategory.length, scrollToCategory]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -493,24 +493,6 @@ const Menu = () => {
                 </Box>
               </Box>
 
-              <Button
-                fullWidth
-                variant="outlined"
-                sx={
-                  {
-                    mt: 3,
-                    borderColor: '#555',
-                    color: '#ccc',
-                    borderRadius: '10px',
-                    '&:hover': {
-                      borderColor: '#ff701b',
-                      color: '#ff701b',
-                    },
-                  }
-                }
-              >
-                Надіслати відгук
-              </Button>
             </Box>
           </Box>
         </Box>
