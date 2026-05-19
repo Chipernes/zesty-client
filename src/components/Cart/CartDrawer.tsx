@@ -1,5 +1,6 @@
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import {
   Drawer,
@@ -8,6 +9,7 @@ import {
   IconButton,
   Button,
   Divider,
+  Alert,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
@@ -21,11 +23,6 @@ type CartDrawerProps = {
 const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
   const navigate = useNavigate();
   const { items, totalItems, totalPrice, clearCart } = useCart();
-
-  const handleCheckout = () => {
-    onClose();
-    navigate('/cart');
-  };
 
   return (
     <Drawer
@@ -173,14 +170,19 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
                   { totalPrice.toFixed(2) } грн
                 </Typography>
               </Box>
-              <Button
-                variant="contained"
-                fullWidth
-                size="large"
-                onClick={ handleCheckout }
+              <Alert
+                icon={ <InfoOutlinedIcon /> }
+                severity="info"
+                sx={
+                  {
+                    backgroundColor: 'rgba(255, 112, 27, 0.1)',
+                    color: '#fff',
+                    '& .MuiAlert-icon': { color: '#ff701b' },
+                  }
+                }
               >
-              Оформити замовлення
-              </Button>
+                Для оформлення замовлення зверніться до офіціанта в закладі
+              </Alert>
             </Box>
           )
         }

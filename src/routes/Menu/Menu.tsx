@@ -1,9 +1,7 @@
 import { useQuery } from '@apollo/client';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PhoneIcon from '@mui/icons-material/Phone';
 import SearchIcon from '@mui/icons-material/Search';
-import StarIcon from '@mui/icons-material/Star';
 import WifiIcon from '@mui/icons-material/Wifi';
 import {
   Box,
@@ -15,15 +13,20 @@ import {
   Alert,
   Button,
 } from '@mui/material';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { GET_ALL_DISHES } from '../../basics/graphql/queries/dishes';
 import { GET_ALL_MENUS } from '../../basics/graphql/queries/menus';
 import DishCard from '../../components/Menu/DishCard';
 import { Dish, Menu as MenuType, DishStatus } from '../../generated/zesty.types';
 
+const MENU_ORDER = ['сніданки', 'салати', 'супи', 'основні страви', 'десерти', 'напої'];
+
 const Menu = () => {
+  const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const isScrollingToCategory = useRef(false);
 
   const { data: dishesData, loading: dishesLoading, error: dishesError } = useQuery<{
     findAllDishes: Dish[];
@@ -32,7 +35,16 @@ const Menu = () => {
     findAllMenus: MenuType[];
   }>(GET_ALL_MENUS);
 
-  const menus = useMemo(() => menusData?.findAllMenus || [], [menusData?.findAllMenus]);
+  const menus = useMemo(() => {
+    const menuList = menusData?.findAllMenus || [];
+    return [...menuList].sort((a, b) => {
+      const aIndex = MENU_ORDER.findIndex((name) => a.title.toLowerCase().includes(name));
+      const bIndex = MENU_ORDER.findIndex((name) => b.title.toLowerCase().includes(name));
+      const aOrder = aIndex === -1 ? 999 : aIndex;
+      const bOrder = bIndex === -1 ? 999 : bIndex;
+      return aOrder - bOrder;
+    });
+  }, [menusData?.findAllMenus]);
 
   const filteredDishes = useMemo(() => {
     const dishes = dishesData?.findAllDishes || [];
@@ -69,12 +81,55 @@ const Menu = () => {
   }, [filteredDishes, menus]);
 
   const scrollToCategory = (categoryId: string) => {
+    isScrollingToCategory.current = true;
     setActiveCategory(categoryId);
     const element = document.getElementById(`category-${categoryId}`);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        isScrollingToCategory.current = false;
+      }, 1000);
+    } else {
+      isScrollingToCategory.current = false;
     }
   };
+
+  useEffect(() => {
+    const categoryId = searchParams.get('category');
+    if (categoryId && !dishesLoading && !menusLoading && dishesByCategory.length > 0) {
+      const timer = setTimeout(() => {
+        scrollToCategory(categoryId);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [searchParams, dishesLoading, menusLoading, dishesByCategory.length]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (isScrollingToCategory.current) return;
+
+      const categoryIds = dishesByCategory.map((g) => g.menu._id);
+      let currentCategory: string | null = null;
+
+      categoryIds.forEach((catId) => {
+        const element = document.getElementById(`category-${catId}`);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= 150) {
+            currentCategory = catId;
+          }
+        }
+      });
+
+      if (currentCategory && currentCategory !== activeCategory) {
+        setActiveCategory(currentCategory);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [dishesByCategory, activeCategory]);
 
   const loading = dishesLoading || menusLoading;
 
@@ -94,48 +149,6 @@ const Menu = () => {
               }
             }
           >
-            <Box
-              sx={
-                {
-                  backgroundColor: '#ff701b',
-                  borderRadius: '12px',
-                  p: 2,
-                  mb: 3,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  cursor: 'pointer',
-                  transition: 'transform 0.2s',
-                  '&:hover': { transform: 'scale(1.02)' },
-                }
-              }
-            >
-              <AccessTimeIcon sx={ { color: '#fff', fontSize: 28 } } />
-              <Box>
-                <Typography sx={ { color: '#fff', fontWeight: 700, fontSize: '0.95rem' } }>
-                  В закладі
-                </Typography>
-                <Typography sx={ { color: 'rgba(255,255,255,0.85)', fontSize: '0.8rem' } }>
-                  з 10:00 до 21:00
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box
-              sx={
-                {
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 2.5,
-                  px: 1,
-                }
-              }
-            >
-              <StarIcon sx={ { color: '#ffd700', fontSize: 20 } } />
-              <Typography sx={ { color: '#fff', fontWeight: 600 } }>Популярне</Typography>
-            </Box>
-
             <Typography
               sx={ { color: '#777', fontSize: '0.75rem', mb: 1.5, px: 1, textTransform: 'uppercase' } }
             >
@@ -425,31 +438,7 @@ const Menu = () => {
                   <Box>
                     <Typography sx={ { color: '#777', fontSize: '0.7rem' } }>WiFi:</Typography>
                     <Typography sx={ { color: '#fff', fontSize: '0.95rem', fontWeight: 500 } }>
-                      zesty2024
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <Box sx={ { display: 'flex', alignItems: 'center', gap: 2 } }>
-                  <Box
-                    sx={
-                      {
-                        width: 36,
-                        height: 36,
-                        borderRadius: '10px',
-                        backgroundColor: '#3a3a3a',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }
-                    }
-                  >
-                    <AccessTimeIcon sx={ { color: '#ff701b', fontSize: 18 } } />
-                  </Box>
-                  <Box>
-                    <Typography sx={ { color: '#777', fontSize: '0.7rem' } }>Робочий час:</Typography>
-                    <Typography sx={ { color: '#fff', fontSize: '0.95rem', fontWeight: 500 } }>
-                      10:00 - 21:00
+                      zesty1234
                     </Typography>
                   </Box>
                 </Box>
@@ -474,7 +463,7 @@ const Menu = () => {
                   <Box>
                     <Typography sx={ { color: '#777', fontSize: '0.7rem' } }>Адреса:</Typography>
                     <Typography sx={ { color: '#fff', fontSize: '0.95rem', fontWeight: 500 } }>
-                      вул. Хрещатик, 1, Київ
+                      вул. Адреса Zesty
                     </Typography>
                   </Box>
                 </Box>
@@ -498,7 +487,7 @@ const Menu = () => {
                   <Box>
                     <Typography sx={ { color: '#777', fontSize: '0.7rem' } }>Телефон:</Typography>
                     <Typography sx={ { color: '#fff', fontSize: '0.95rem', fontWeight: 500 } }>
-                      097 172 82 85
+                      +38 (***) *** ** **
                     </Typography>
                   </Box>
                 </Box>
