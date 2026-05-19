@@ -52,8 +52,18 @@ const Home = () => {
     (dish) => dish.status === DishStatus.AVAILABLE || dish.status === DishStatus.SPECIAL,
   ) || [];
 
-  const featuredDishes = availableDishes.slice(0, 4);
-  const menus = menusData?.findAllMenus || [];
+  const featuredDishes = [...availableDishes]
+    .sort((a, b) => (b.likes || 0) - (a.likes || 0))
+    .slice(0, 4);
+
+  const HOME_MENU_ORDER = ['сніданки', 'салати', 'основні страви', 'десерти'];
+  const menus = (menusData?.findAllMenus || [])
+    .filter((menu) => HOME_MENU_ORDER.some((name) => menu.title.toLowerCase().includes(name)))
+    .sort((a, b) => {
+      const aIndex = HOME_MENU_ORDER.findIndex((name) => a.title.toLowerCase().includes(name));
+      const bIndex = HOME_MENU_ORDER.findIndex((name) => b.title.toLowerCase().includes(name));
+      return aIndex - bIndex;
+    });
 
   return (
     <Box>
@@ -123,8 +133,6 @@ const Home = () => {
                 <Button
                   variant="outlined"
                   size="large"
-                  component="a"
-                  href="tel:+380441234567"
                   sx={
                     {
                       px: 4,
@@ -138,7 +146,7 @@ const Home = () => {
                     }
                   }
                 >
-                  Зателефонувати
+                  +38 (***) *** ** **
                 </Button>
               </Box>
             </Grid>
@@ -164,8 +172,8 @@ const Home = () => {
               </Typography>
               <Grid container spacing={ 3 }>
                 {
-                  menus.slice(0, 6).map((menu) => (
-                    <Grid size={ { xs: 6, sm: 4, md: 2 } } key={ menu._id }>
+                  menus.map((menu) => (
+                    <Grid size={ { xs: 6, sm: 6, md: 3 } } key={ menu._id }>
                       <Card
                         onClick={ () => navigate(`/menu?category=${menu._id}`) }
                         sx={
@@ -300,8 +308,6 @@ const Home = () => {
             <Button
               variant="contained"
               size="large"
-              component="a"
-              href="tel:+380441234567"
               sx={
                 {
                   px: 6,
@@ -317,7 +323,7 @@ const Home = () => {
                 }
               }
             >
-              +38 (044) 123-45-67
+              +38 (***) *** ** **
             </Button>
           </Box>
         </Container>

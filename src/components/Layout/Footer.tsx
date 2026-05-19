@@ -104,19 +104,14 @@ const Footer = () => {
               <Box sx={ { display: 'flex', alignItems: 'flex-start', gap: 1.5 } }>
                 <LocationOnIcon sx={ { color: '#ff701b', mt: 0.3 } } />
                 <Typography color="text.secondary">
-                  вул. Хрещатик, 1<br />
-                  Київ, 01001
+                  вул. Адреса Zesty
                 </Typography>
               </Box>
               <Box sx={ { display: 'flex', alignItems: 'center', gap: 1.5 } }>
                 <PhoneIcon sx={ { color: '#ff701b' } } />
-                <Link
-                  href="tel:+380441234567"
-                  color="text.secondary"
-                  sx={ { '&:hover': { color: '#ff701b' } } }
-                >
-                  +38 (044) 123-45-67
-                </Link>
+                <Typography color="text.secondary">
+                  +38 (***) *** ** **
+                </Typography>
               </Box>
               <Box sx={ { display: 'flex', alignItems: 'center', gap: 1.5 } }>
                 <EmailIcon sx={ { color: '#ff701b' } } />
@@ -172,6 +167,13 @@ const Footer = () => {
             { currentYear } Zesty Restaurant. Всі права захищені.
           </Typography>
           <Box sx={ { display: 'flex', gap: 3 } }>
+            <Link
+              href="/"
+              color="text.secondary"
+              sx={ { fontSize: '0.875rem', '&:hover': { color: '#ff701b' } } }
+            >
+              Головна
+            </Link>
             <Link
               href="/about"
               color="text.secondary"

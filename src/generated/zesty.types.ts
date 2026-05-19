@@ -178,6 +178,11 @@ export type Dish = {
   status: DishStatus;
   title: Scalars['String']['output'];
   updated: Scalars['DateTime']['output'];
+  likes: Scalars['Int']['output'];
+  weight?: Maybe<Scalars['Int']['output']>;
+  calories?: Maybe<Scalars['Int']['output']>;
+  preparationTime?: Maybe<Scalars['Int']['output']>;
+  allergens: Array<Scalars['String']['output']>;
 };
 
 export type DishAvailability = {
